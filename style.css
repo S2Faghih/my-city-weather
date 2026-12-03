@@ -1,0 +1,317 @@
+/* Define the shared palette and default typeface. */
+:root {
+  color-scheme: light;
+  --paper: #f4f7fb;
+  --ink: #192f48;
+  --muted: #4f637a;
+  --line: #cbd6e2;
+  --accent: #345c86;
+  --sky: #e7f0fa;
+  --grid: #cddff1;
+  --sun: #f2a76c;
+  --ridge-far: #adc5df;
+  --ridge-mid: #7198bd;
+  --ridge-near: #40688f;
+  font-family: "Vazirmatn", "Noto Sans Arabic", Tahoma, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+/* Include padding and borders in element widths. */
+* { box-sizing: border-box; }
+/* Keep the footer below the main content even on short pages. */
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
+/* Match form typography to the page. */
+button, input { font: inherit; }
+/* Show which buttons can be clicked. */
+button { color: inherit; cursor: pointer; }
+/* Signal that a request is pending. */
+button:disabled { cursor: wait; opacity: .63; }
+/* Use the custom touch feedback. */
+button, a, input { -webkit-tap-highlight-color: transparent; }
+/* Make keyboard focus visible. */
+:focus-visible { outline: 3px solid #bf681e; outline-offset: 3px; }
+/* Let hidden override grid and flex layouts. */
+[hidden] { display: none !important; }
+/* Reset browser spacing on headings and measurements. */
+h1, h2, h3, p, dl, dd { margin: 0; }
+/* Center the page and limit its width. */
+.wrap { width: min(1190px, 92%); margin-inline: auto; }
+/* Keep reusable SVG definitions outside the layout. */
+.symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
+/* Keep announcements available to screen readers. */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* Give line icons a consistent size and stroke. */
+.icon { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+/* Align header and footer items vertically. */
+.masthead, .brand, .today, footer { display: flex; align-items: center; }
+/* Separate the brand from the header controls. */
+.masthead { min-height: 88px; justify-content: space-between; gap: .75rem; border-bottom: 1px solid var(--line); }
+/* Space the logo and title. */
+.brand { gap: .75rem; }
+/* Size the logo. */
+.brand-icon { width: 43px; height: 43px; }
+/* Fill the logo background. */
+.brand-icon rect { fill: #294b70; }
+/* Color the sun. */
+.brand-icon circle { fill: #f8b37b; }
+/* Draw the horizon lines. */
+.brand-icon path { fill: none; stroke: #edf5ff; stroke-width: 1.7; stroke-linecap: round; }
+/* Size the site title. */
+.brand h1 { font-size: 1.35rem; letter-spacing: normal; }
+/* Keep the date secondary. */
+.today { color: var(--muted); font-size: .9rem; gap: .5rem; }
+/* Let the main area fill available height. */
+main { flex: 1; padding-block: clamp(24px, 4vw, 58px); }
+/* Separate attribution from the content. */
+footer { border-top: 1px solid var(--line); padding-block: 1.3rem; gap: .5rem; color: var(--muted); font-size: .875rem; }
+/* Keep the source link legible. */
+footer a { color: var(--accent); text-underline-offset: .26em; }
+
+/* Give both panels rounded edges and a light shadow. */
+.search-panel, .current-card { border: 1px solid var(--line); border-radius: 22px; overflow: hidden; box-shadow: 0 9px 30px #24465208; }
+/* Place the form beside the landscape. */
+.search-panel { background: white; display: grid; grid-template-columns: 1fr 1.05fr; }
+/* Center the form with responsive padding. */
+.search-content { padding: clamp(26px, 4.3vw, 66px); align-self: center; min-width: 0; }
+/* Scale the search heading with the viewport. */
+.search-content h2 { font-size: clamp(1.9rem, 3.2vw, 3rem); line-height: 1.6; letter-spacing: normal; }
+/* Separate the hint from the input. */
+.hint { color: var(--muted); line-height: 1.9; margin: .25rem 0 1.5rem; }
+/* Clip each illustration to its panel. */
+.search-art, .weather-art { min-width: 0; position: relative; overflow: hidden; }
+/* Reserve height for the opening landscape. */
+.search-art { min-height: clamp(305px, 31vw, 420px); }
+/* Fill the illustration area. */
+.scene { width: 100%; height: 100%; position: absolute; inset: 0; }
+/* Use the full width for an active search. */
+.search-panel.compact { display: block; }
+/* Align the compact heading and form. */
+.compact .search-content { padding: 1.15rem 1.5rem; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .65rem 2rem; }
+/* Reduce the compact title size. */
+.compact h2 { font-size: 1.25rem; letter-spacing: -.03em; }
+/* Hide the introductory artwork and hint during searches. */
+.compact .hint, .compact .search-art { display: none; }
+/* Place recent cities below the entire compact form. */
+.compact #recent { grid-column: 1 / -1; margin: 0; }
+
+/* Use the active sky color. */
+.sky { fill: var(--sky); }
+/* Color the sun or moon. */
+.disc { fill: var(--sun); }
+/* Draw the faint sky grid. */
+.grid-line { stroke: var(--grid); stroke-width: 1; fill: none; }
+/* Outline the orbit and mist. */
+.orbit, .mist { fill: none; stroke: var(--ridge-far); stroke-width: 1; }
+/* Break the orbit into short dashes. */
+.orbit { stroke-dasharray: 2 6; }
+/* Shade distant peaks. */
+.land-far { fill: var(--ridge-far); }
+/* Shade the middle ridge. */
+.land-mid { fill: var(--ridge-mid); }
+/* Shade the foreground. */
+.land-near { fill: var(--ridge-near); }
+/* Draw fine terrain contours. */
+.contours { fill: none; stroke: var(--sky); stroke-width: 1; opacity: .55; }
+/* Soften distant lines. */
+.contours-far { opacity: .28; }
+/* Keep foreground lines visible. */
+.contours-near { opacity: .45; }
+
+/* Align search controls and recent cities. */
+form, .input-wrap, #submit, #recent, #recent-list { display: flex; align-items: center; }
+/* Separate the field and submit button. */
+form { gap: .5rem; }
+/* Frame the input and its icons together. */
+.input-wrap { border: 1px solid #b5c7d9; border-radius: 10px; padding-inline: .75rem; color: var(--accent); flex: 1; min-width: 0; }
+/* Highlight the entire field on focus. */
+.input-wrap:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* Fit the editable text inside the shared border. */
+input { width: 100%; min-width: 0; color: var(--ink); padding: .65rem .5rem; background: transparent; border: 0; line-height: 1.75; }
+/* Use the wrapper focus outline. */
+input:focus { outline: none; }
+/* Distinguish example text. */
+input::placeholder { color: #63758a; }
+/* Make search the primary action. */
+#submit { align-self: stretch; justify-content: center; gap: .45rem; padding: .55rem 1.1rem; color: white; background: #345c86; border: 0; border-radius: 10px; font-weight: bold; transition: background .15s ease; }
+/* Darken the enabled search button on hover. */
+#submit:hover:enabled { background: #284c73; }
+/* Wrap recent cities onto extra rows. */
+#recent, #recent-list { gap: .45rem; flex-wrap: wrap; }
+/* Keep the history label secondary. */
+#recent { margin-top: 1rem; color: var(--muted); font-size: .875rem; }
+/* Style recent cities and unit switching as secondary actions. */
+#recent-list button, #unit { background: white; color: var(--accent); border: 1px solid var(--line); border-radius: 8px; padding: .25rem .7rem; font-size: .875rem; }
+/* Highlight available secondary actions. */
+#recent-list button:hover:enabled, #unit:hover { background: #e8f0fa; }
+/* Wrap long city names inside the panel. */
+#recent-list button { overflow-wrap: anywhere; max-width: 100%; }
+
+/* Separate feedback and results from the form. */
+.message:not(:empty), .choices { margin-top: 1rem; border-radius: 12px; }
+/* Present active status messages in blue. */
+.message:not(:empty) { padding: .68rem 1rem; color: #294b70; background: #e4edf7; line-height: 1.8; }
+/* Distinguish errors with a warm background. */
+.message.error { background: #faeae0; color: #783c24; }
+/* Frame the location choices. */
+.choices { border: 1px solid var(--line); background: white; padding: 1.25rem; }
+/* Space the selection heading. */
+.choices h2 { font-size: 1.12rem; margin-bottom: .65rem; }
+/* Stack matching locations. */
+#choice-list { display: grid; }
+/* Make each result a full clickable row. */
+#choice-list button { text-align: start; border: 0; border-top: 1px solid #d9e3ed; background: transparent; padding: .65rem; display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; overflow-wrap: anywhere; }
+/* Highlight the hovered location. */
+#choice-list button:hover { background: #f1f5fa; }
+/* Distinguish the province and country from the city. */
+#choice-list span { color: var(--muted); font-size: .9rem; }
+
+/* Align section headings with their controls. */
+.section-bar { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-block: 1.65rem .85rem; }
+/* Use a consistent section title size. */
+.section-bar h2 { font-size: 1.25rem; }
+/* Place current readings beside the daylight landscape. */
+.current-card { background: #eef4fb; display: grid; grid-template-columns: .95fr 1.05fr; }
+/* Allow long location names to wrap. */
+.current-info { min-width: 0; align-self: center; padding: clamp(20px, 3vw, 42px); overflow-wrap: anywhere; }
+/* Align readings and labels with their icons. */
+.place, .condition, .reading, .metrics dt, .rain { display: flex; align-items: center; gap: .45rem; }
+/* Keep location and source details secondary. */
+.place, #source { color: var(--muted); font-size: .875rem; }
+/* Emphasize the city name. */
+.current-info h3 { font-size: clamp(1.9rem, 3vw, 2.85rem); line-height: 1.5; letter-spacing: normal; }
+/* Allow the condition to wrap below the temperature. */
+.reading { flex-wrap: wrap; gap: .55rem 1rem; margin-block: .4rem; }
+/* Make the current temperature the largest reading. */
+#temperature { font-size: clamp(2.6rem, 5vw, 4.6rem); font-weight: 700; line-height: 1.25; letter-spacing: -.055em; }
+/* Highlight the current condition. */
+.condition { color: var(--accent); font-weight: bold; }
+/* Size the current weather symbol. */
+.condition .icon { width: 1.65rem; height: 1.65rem; }
+/* Spread three measurements across the card. */
+.metrics { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); padding: .95rem 0; border-top: 1px solid var(--line); background: #ffffff75; }
+/* Pad each measurement. */
+.metrics > div { padding-inline: clamp(12px, 3vw, 42px); }
+/* Divide adjacent measurements. */
+.metrics > div + div { border-inline-start: 1px solid var(--line); }
+/* Keep metric labels secondary. */
+.metrics dt { color: var(--muted); font-size: .875rem; }
+/* Emphasize measurement values. */
+.metrics dd { margin-top: .2rem; font-size: 1.1rem; font-weight: bold; }
+/* Use smaller type for supporting units. */
+.metrics dd small { font-size: .8rem; font-weight: normal; }
+
+/* Switch the card and landscape palette when is_day is zero. */
+.current-card.night { background: #233653; color: #f0f5f4; --muted: #c9d9df; --accent: #f1c89d; --line: #526671; --sky: #263c5a; --grid: #344c6c; --sun: #f1deb2; --ridge-far: #6c83a5; --ridge-mid: #485f83; --ridge-near: #30496b; }
+/* Darken the night measurement strip. */
+.night .metrics { background: #1d304b; }
+
+/* Keep the forecast date range secondary. */
+.forecast-heading > span { color: var(--muted); font-size: .875rem; }
+/* Give all seven days equal columns. */
+.forecast { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: .55rem; }
+/* Group each day's readings in a card. */
+.day { background: white; padding: .85rem .65rem; border: 1px solid var(--line); border-radius: 13px; display: grid; align-content: start; gap: .7rem; min-width: 0; }
+/* Highlight today's forecast. */
+.day:first-child { background: #e9f1fb; border-color: #9cb7d3; }
+/* Size weekday headings. */
+.day h3 { font-size: 1rem; }
+/* Use quieter text for dates and labels. */
+.day time, .day small, .rain { color: var(--muted); font-size: .8125rem; }
+/* Group each weather symbol with its description. */
+.day-sky { display: grid; gap: .2rem; color: var(--accent); }
+/* Enlarge daily weather symbols. */
+.day-sky .icon { width: 2rem; height: 2rem; }
+/* Keep descriptions readable. */
+.day-condition { color: var(--ink); font-size: .875rem; }
+/* Stack high and low readings. */
+.day-temps { display: grid; gap: .15rem; }
+/* Align labels with values and allow wrapping. */
+.day-temps > div { display: flex; justify-content: space-between; gap: .25rem; flex-wrap: wrap; align-items: baseline; }
+/* Emphasize temperatures. */
+.day-temps bdi { font-weight: bold; font-size: .95rem; }
+/* Separate precipitation from temperatures. */
+.rain { border-top: 1px solid var(--line); padding-top: .5rem; gap: .25rem; }
+/* Size the precipitation symbol. */
+.rain .icon { width: .9rem; height: .9rem; color: var(--accent); }
+
+/* Adapt seven columns to tablet widths. */
+@media (min-width: 600px) and (max-width: 899px) {
+  /* Reduce gaps between days. */
+  .forecast { gap: .25rem; }
+  /* Reserve more width for readings. */
+  .day { padding-inline: .3rem; }
+  /* Fit longer weekday names. */
+  .day h3 { font-size: .875rem; }
+  /* Stack narrow temperature labels above values. */
+  .day-temps > div { display: grid; gap: 0; }
+  /* Reduce form padding. */
+  .search-content { padding: 1.5rem; }
+  /* Give the tablet form more room than the artwork. */
+  .search-panel { grid-template-columns: 1.2fr 1fr; }
+}
+/* Stack content below 600 pixels. */
+@media (max-width: 599.98px) {
+  /* Keep narrow page margins. */
+  .wrap { width: 92%; }
+  /* Shorten the mobile header. */
+  .masthead { min-height: 70px; }
+  /* Reduce logo spacing. */
+  .brand { gap: .45rem; }
+  /* Fit the title beside the controls. */
+  .brand h1 { font-size: 1.04rem; }
+  /* Shrink the logo. */
+  .brand-icon { width: 35px; height: 35px; }
+  /* Compact the date. */
+  .today { font-size: .8rem; gap: .25rem; }
+  /* Shrink the calendar icon. */
+  .today .icon { width: 1rem; }
+  /* Stack artwork and text. */
+  .search-panel, .current-card { grid-template-columns: 1fr; border-radius: 16px; }
+  /* Place the landscape above the form. */
+  .search-art { grid-row: 1; min-height: clamp(160px, 40vw, 215px); }
+  /* Reduce mobile panel padding. */
+  .search-content, .current-info { padding: 1.3rem; }
+  /* Stack the compact form below its heading. */
+  .compact .search-content { display: grid; grid-template-columns: 1fr; gap: .6rem; padding: 1rem; }
+  /* Reserve more room for typing. */
+  #submit { padding-inline: .75rem; }
+  /* Use a short landscape above the report. */
+  .weather-art { grid-row: 1; height: 105px; }
+  /* Fit three measurements on small screens. */
+  .metrics > div { padding-inline: .5rem; }
+  /* Tighten mobile measurement labels. */
+  .metrics dt { font-size: .8rem; gap: .18rem; }
+  /* Shrink metric icons. */
+  .metrics dt .icon { width: 1rem; }
+  /* Size mobile values. */
+  .metrics dd { font-size: 1rem; }
+  /* Reduce section heading size. */
+  .section-bar h2 { font-size: 1.12rem; }
+  /* Show one forecast card per row. */
+  .forecast { grid-template-columns: minmax(0,1fr); }
+  /* Arrange each day in two internal columns. */
+  .day { grid-template-columns: 1fr 1fr; gap: .55rem 1rem; padding: .9rem 1rem; align-items: center; }
+  /* Align the condition across from the date. */
+  .day-sky { display: flex; justify-content: flex-end; align-items: center; gap: .4rem; }
+  /* Place high and low readings side by side. */
+  .day-temps { display: flex; flex-wrap: wrap; gap: .5rem; }
+  /* Keep each temperature below its label. */
+  .day-temps > div { display: grid; gap: 0; }
+  /* Align precipitation opposite the temperatures. */
+  .rain { border: 0; padding: 0; justify-content: flex-end; }
+}
+/* Respect reduced motion preferences. */
+@media (prefers-reduced-motion: reduce) {
+  /* Disable the search button transition. */
+  #submit { transition: none; }
+}
+
+/* Match the clear button to the page palette. */
+#clear-query { font-family: inherit; color: var(--accent); border: 0; border-radius: 8px; }
+/* Keep the clear button inside the input. */
+#clear-query { flex: 0 0 2rem; height: 2rem; padding: 0; font-size: 1.4rem; line-height: 1; background: transparent; }
+/* Highlight the clear button on hover. */
+#clear-query:hover:enabled { background: #d7e5f4; }
+/* Mark expired fallback data with a warm badge. */
+#stale-badge { display: inline-block; margin-top: .5rem; border-radius: 6px; padding: .1rem .55rem; background: #ffe8c8; color: #693e10; font-size: .85rem; font-weight: 600; }
