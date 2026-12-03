@@ -90,6 +90,9 @@ function validForecast(data) {
   return true;
 }
 
+let unit = readSaved("unit") === "F" ? "F" : "C";
+const savedRecent = readSaved("recent");
+let recentCities = Array.isArray(savedRecent) ? savedRecent.filter(validCity).slice(0, 5) : [];
 let displayed = null;
 let busy = false;
 
@@ -140,7 +143,8 @@ function conditionFor(code, isDay = true) {
 // Format a Celsius measurement from the API using the user's current display unit.
 function temperature(value) {
   if (!Number.isFinite(value)) return "—";
-  return numberFormat.format(value) + " °C";
+  const converted = unit === "F" ? value * 9 / 5 + 32 : value;
+  return numberFormat.format(converted) + (unit === "F" ? " °F" : " °C");
 }
 
 // Keep real zero values visible and distinguish missing percentages from zero.
@@ -192,6 +196,7 @@ function renderWeather() {
   const sourceNames = { live: "اوپن‌متئو", cached: "از حافظهٔ موقت", stale: "از حافظهٔ موقت" };
   element("stale-badge").hidden = source !== "stale";
   element("source").textContent = sourceNames[source] + " · " + age;
+  element("unit").textContent = unit === "C" ? "تغییر به فارنهایت" : "تغییر به سلسیوس";
   element("date-range").textContent = shortDate.format(civilDate(daily.time[0])) + " تا " + shortDate.format(civilDate(daily.time[6]));
   const cards = document.createDocumentFragment();
   for (let i = 0; i < daily.time.length; i++) cards.append(makeDay(daily, i));
@@ -209,8 +214,27 @@ function cityButton(city) {
 }
 
 // Show up to five distinct recently viewed places; disambiguate equal names if needed.
+function renderRecent() {
+  const list = element("recent-list");
+  list.replaceChildren();
+  element("recent").hidden = recentCities.length === 0;
+  for (const city of recentCities) {
+    const button = cityButton(city);
+    const fullName = [city.name, city.admin1, city.country].filter(Boolean).join("، ");
+    // Identically named places need more detail on the button itself.
+    const sameName = recentCities.filter(other => other.name === city.name).length > 1;
+    button.textContent = sameName ? fullName : city.name;
+    button.title = fullName;
+    list.append(button);
+  }
+}
 
 // Only successfully displayed cities are recorded, ordered most recent first.
+function remember(city) {
+  recentCities = [city, ...recentCities.filter(previous => cityKey(previous) !== cityKey(city))].slice(0, 5);
+  save("recent", recentCities);
+  renderRecent();
+}
 
 // Return a verified entry even when expired, so failed refreshes can use it with a label.
 function readForecast(city) {
@@ -241,11 +265,13 @@ async function loadWeather(city) {
       save(cityKey(city), entry);
       source = "live";
     } catch {
-      throw new Error("Forecast unavailable");
+      if (!cached) throw new Error("Forecast unavailable");
+      source = "stale";
     }
   }
   displayed = { city, ...entry, source };
   renderWeather();
+  remember(city);
   if (source === "stale") {
     message("دریافت اطلاعات تازه ممکن نشد. آخرین گزارش ذخیره‌شدهٔ همین شهر نمایش داده می‌شود.", true);
   } else {
@@ -340,6 +366,12 @@ function onSubmit(event) {
 }
 
 // Changing units only redraws the current view and persists the new preference.
+function changeUnit() {
+  if (!displayed) return;
+  unit = unit === "C" ? "F" : "C";
+  save("unit", unit);
+  renderWeather();
+}
 
 element("today").textContent = new Intl.DateTimeFormat("fa-IR", {
   weekday: "long", day: "numeric", month: "long"
@@ -347,3 +379,5 @@ element("today").textContent = new Intl.DateTimeFormat("fa-IR", {
 element("search-form").addEventListener("submit", onSubmit);
 element("query").addEventListener("input", updateClearButton);
 element("clear-query").addEventListener("click", clearQuery);
+element("unit").addEventListener("click", changeUnit);
+renderRecent();
