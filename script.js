@@ -2,6 +2,8 @@
 
 const SEARCH_URL = "https://geocoding-api.open-meteo.com/v1/search";
 const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
+const PREFIX = "my-city-weather:v1:";
+const CACHE_LIFETIME = 30 * 60 * 1000;
 const CURRENT_FIELDS = [
   "temperature_2m", "apparent_temperature", "relative_humidity_2m",
   "wind_speed_10m", "weather_code", "is_day"
@@ -33,10 +35,27 @@ function element(id) {
 }
 
 // Storage can be disabled or a previous entry can contain invalid JSON.
+function readSaved(key) {
+  try {
+    return JSON.parse(localStorage.getItem(PREFIX + key));
+  } catch {
+    return null;
+  }
+}
 
 // A full or disabled storage area must not prevent live weather from being shown.
+function save(key, value) {
+  try {
+    localStorage.setItem(PREFIX + key, JSON.stringify(value));
+  } catch {
+    // The current view and recent buttons remain available in memory.
+  }
+}
 
 // Different search spellings for the same coordinates share one forecast entry.
+function cityKey(city) {
+  return "forecast:" + city.latitude + "," + city.longitude;
+}
 
 // Geocoding may omit a province or country. Coordinates and a name identify usable results.
 function validCity(city) {
@@ -194,21 +213,37 @@ function cityButton(city) {
 // Only successfully displayed cities are recorded, ordered most recent first.
 
 // Return a verified entry even when expired, so failed refreshes can use it with a label.
+function readForecast(city) {
+  const cached = readSaved(cityKey(city));
+  if (!Number.isFinite(cached?.receivedAt) || cached.receivedAt <= 0 ||
+      cached.receivedAt > Date.now() || !validForecast(cached.data)) return null;
+  return cached;
+}
 
 // Fetch only after a cache miss or expiry. Never substitute another city's weather.
 async function loadWeather(city) {
   element("query").value = city.name;
   updateClearButton();
   element("choices").hidden = true;
-  message("در حال دریافت هوای " + city.name + "…");
-  const data = await getJSON(FORECAST_URL, {
-    latitude: city.latitude, longitude: city.longitude,
-    current: CURRENT_FIELDS.join(","), daily: DAILY_FIELDS.join(","),
-    timezone: "auto", forecast_days: 7
-  });
-  if (!validForecast(data)) throw new Error("Invalid forecast");
-  const entry = { receivedAt: Date.now(), data };
-  const source = "live";
+  const cached = readForecast(city);
+  let entry = cached;
+  let source = "cached";
+  if (!cached || Date.now() - cached.receivedAt >= CACHE_LIFETIME) {
+    message("در حال دریافت هوای " + city.name + "…");
+    try {
+      const data = await getJSON(FORECAST_URL, {
+        latitude: city.latitude, longitude: city.longitude,
+        current: CURRENT_FIELDS.join(","), daily: DAILY_FIELDS.join(","),
+        timezone: "auto", forecast_days: 7
+      });
+      if (!validForecast(data)) throw new Error("Invalid forecast");
+      entry = { receivedAt: Date.now(), data };
+      save(cityKey(city), entry);
+      source = "live";
+    } catch {
+      throw new Error("Forecast unavailable");
+    }
+  }
   displayed = { city, ...entry, source };
   renderWeather();
   if (source === "stale") {
